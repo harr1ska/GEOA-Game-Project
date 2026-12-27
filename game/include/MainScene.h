@@ -1,6 +1,8 @@
 #pragma once
 #include "GameScene.h"
 #include "FollowCamera.h"
+#include <functional>
+
 
 class MainScene final : public GameScene {
 public:
@@ -15,6 +17,8 @@ protected:
 
 private:
 
+    std::vector<Vector> mWalls;
+
     FollowCamera mCamera;
     uint32_t mSphereID = 0;
     float mTime = 0.f;
@@ -27,5 +31,5 @@ private:
     float mMovementSpeed = 10.f;
     Motor mPlayerTranslation{ 1.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f };
 
-
 };
+

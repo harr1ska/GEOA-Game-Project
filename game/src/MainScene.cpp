@@ -16,6 +16,15 @@ void MainScene::OnInit() {
     AddPlane(Vector(100.f, 0.0f, 0.0f, 1.0f), Scene::Material::Lambert(Scene::Color(0.5f, 0.5f, 0.5f)));    // Front wall
     AddPlane(Vector(100.f, 0.0f, 0.0f, -1.0f), Scene::Material::Lambert(Scene::Color(0.5f, 0.5f, 0.5f)));   // Back wall
 
+    mWalls = {
+        Vector(0.0f, 0.0f, 1.0f, 0.0f),
+        Vector(100.f, 0.0f, -1.0f, 0.0f),
+        Vector(100.f, 1.0f, 0.0f, 0.0f),
+        Vector(100.f, -1.0f, 0.0f, 0.0f),
+        Vector(100.f, 0.0f, 0.0f, 1.0f),
+        Vector(100.f, 0.0f, 0.0f, -1.0f)
+    };
+
     const uint32_t meshId = LoadMesh("pheasant.obj", "pheasant.png");
     const uint32_t pheasantId = AddMeshInstance(meshId, TriVector::Point(0.0f, 0.0f, 0.0f), "pheasant");
     GetInstance(pheasantId)->scale = 0.25f;
@@ -63,7 +72,7 @@ void MainScene::OnUpdate(float deltaTime) {
 
    
     TriVector playerPos = ApplyMotor(mPlayerTranslation, TriVector::Point(0.f, 0.f, 0.f));
-    BiVector localUp = BiVector::LineFromPoints(playerPos, ApplyMotor(mPlayerTranslation, TriVector::Point(0.f, 1.f, 0.f)));
+    BiVector localUp = playerPos & ApplyMotor(mPlayerTranslation, TriVector::Point(0.f, 1.f, 0.f));     // Construct a bivector line representing the player's up vector using join
 
     const float speed = mMovementSpeed * deltaTime;
 
@@ -78,9 +87,9 @@ void MainScene::OnUpdate(float deltaTime) {
         mesh->transform = rotation * mPlayerTranslation;
 
 
-    mCamera.Update(deltaTime, playerPos);
-    SetCamera(mCamera.GetPosition(), playerPos);
-
+    mCamera.Update(deltaTime, playerPos, mWalls);
+    SetCamera(mCamera.GetPosition(), ApplyMotor(TranslationMotor(LineDirection(localUp * mCamera.GetFollowHeight())), playerPos));
+    // ApplyMotor(TranslationMotor(LineDirection(localUp * TriVector::Direction(0.f, 2.f, 0.f))), playerPos))
 }
 
 
