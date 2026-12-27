@@ -17,7 +17,7 @@ protected:
 
 private:
 
-    std::vector<Vector> mWalls;
+    std::vector<Vector> mWalls = {};
 
     FollowCamera mCamera;
     uint32_t mSphereID = 0;
@@ -29,7 +29,8 @@ private:
     bool mRightInput = false;
 
     float mMovementSpeed = 10.f;
-    Motor mPlayerTranslation{ 1.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f };
+    Motor mPlayerTranslation = { 1.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f };
+    SphereCollider mPlayerCollider = {};
 
 };
 

@@ -28,6 +28,7 @@ void MainScene::OnInit() {
     const uint32_t meshId = LoadMesh("pheasant.obj", "pheasant.png");
     const uint32_t pheasantId = AddMeshInstance(meshId, TriVector::Point(0.0f, 0.0f, 0.0f), "pheasant");
     GetInstance(pheasantId)->scale = 0.25f;
+    mPlayerCollider.radius = 2.f;
 
     AddPointLight(TriVector::Point(5.0f, 10.0f, 5.0f), Scene::Color::White(), 1.5f, 50.0f);
 
@@ -73,23 +74,34 @@ void MainScene::OnUpdate(float deltaTime) {
    
     TriVector playerPos = ApplyMotor(mPlayerTranslation, TriVector::Point(0.f, 0.f, 0.f));
     BiVector localUp = playerPos & ApplyMotor(mPlayerTranslation, TriVector::Point(0.f, 1.f, 0.f));     // Construct a bivector line representing the player's up vector using join
+    mPlayerCollider.centre = ApplyMotor(TranslationMotor(LineDirection(localUp * 2.f)), playerPos);
 
     const float speed = mMovementSpeed * deltaTime;
 
     const Motor rotation = { Motor::Rotation(Angle::FromRadians(mCamera.GetYaw() + std::numbers::pi), localUp) };
     direction = (rotation * direction * ~rotation).Grade2();
 
+
+    for (const auto& wall : mWalls) {
+        if (auto const collision = DetectCollision(mPlayerCollider, wall); collision.has_value()) {
+            const float depth = collision.value().penetration;
+
+            Motor transform = TranslationMotor(collision.value().normal * depth);
+            mPlayerTranslation = transform * mPlayerTranslation;
+        }
+    }
+
+
     const Motor translation = { 1.f, direction.e01() * speed * 0.5f, 0.f, direction.e03() * speed * 0.5f, 0.f, 0.f, 0.f, 0.f };
     mPlayerTranslation = translation * mPlayerTranslation;
+
+    mCamera.Update(deltaTime, playerPos, mWalls);
+    SetCamera(mCamera.GetPosition(), ApplyMotor(TranslationMotor(LineDirection(localUp * mCamera.GetFollowHeight())), playerPos));
 
     // Transform mesh
     if (MeshInstance* mesh = FindInstance("pheasant"))
         mesh->transform = rotation * mPlayerTranslation;
 
-
-    mCamera.Update(deltaTime, playerPos, mWalls);
-    SetCamera(mCamera.GetPosition(), ApplyMotor(TranslationMotor(LineDirection(localUp * mCamera.GetFollowHeight())), playerPos));
-    // ApplyMotor(TranslationMotor(LineDirection(localUp * TriVector::Direction(0.f, 2.f, 0.f))), playerPos))
 }
 
 
