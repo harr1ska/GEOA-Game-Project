@@ -29,5 +29,6 @@ private:
 
 	BiVector mForward = { 0.f, 0.f, 0.f, 0.f, 0.f, -1.f };
 	BiVector mUp = { 0.f, 0.f, 0.f, 0.f, 1.f, 0.f };
+	BiVector mRight = { 0.f, 0.f, 0.f, 1.f, 0.f, 0.f };
 
 };

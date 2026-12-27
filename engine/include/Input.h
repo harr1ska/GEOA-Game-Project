@@ -38,9 +38,9 @@ public:
     void SetMouseButton(MouseButton button, bool down) noexcept {
         set(m_buttons, m_pressedButtons, index(button), down);
     }
-    void MoveMouse(float x, float y) noexcept {
-        m_mouseDeltaX += x - m_mouseX;
-        m_mouseDeltaY += y - m_mouseY;
+    void MoveMouse(float x, float y) noexcept {     // TODO: make sure to note changes in readme
+        m_mouseDeltaX += x;
+        m_mouseDeltaY += y;
         m_mouseX = x;
         m_mouseY = y;
     }

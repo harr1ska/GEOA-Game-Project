@@ -47,13 +47,19 @@ void MainScene::OnUpdate(float deltaTime) {
     mTime += deltaTime;
 
 
+    TriVector playerPos = ApplyMotor(mPlayerTranslation, TriVector::Point(0.f, 0.f, 0.f));
+
+    mCamera.Update(deltaTime, playerPos);
+    SetCamera(mCamera.GetPosition(), playerPos);
+
+
     BiVector direction{};
     
     // Change direction based on input
     if (mForwardInput)
-        direction.e03() += 1;
-    if (mBackwardInput)
         direction.e03() -= 1;
+    if (mBackwardInput)
+        direction.e03() += 1;
     if (mRightInput)
         direction.e01() += 1;
     if (mLeftInput)
@@ -68,10 +74,7 @@ void MainScene::OnUpdate(float deltaTime) {
     const Motor translation = { 1.f, direction.e01() * speed * 0.5f, 0.f, direction.e03() * speed * 0.5f, 0.f, 0.f, 0.f, 0.f };
     mPlayerTranslation = translation * mPlayerTranslation;
 
-    TriVector playerPos = ApplyMotor(mPlayerTranslation, TriVector::Point(0.f, 0.f, 0.f));
-
-    mCamera.Update(deltaTime, playerPos);
-    SetCamera(mCamera.GetPosition(), playerPos);
+    const Motor rotation = {};
 
     // Transform mesh
     if (MeshInstance* mesh = FindInstance("pheasant"))

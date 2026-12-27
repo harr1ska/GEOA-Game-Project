@@ -131,7 +131,7 @@ Application::Application(const FlyTracer::AppConfig& config, std::unique_ptr<Gam
         throw std::runtime_error("Failed to create window: " + std::string(SDL_GetError()));
     }
     SDL_SyncWindow(m_window);
-    //SDL_SetWindowRelativeMouseMode(m_window, true);     // NOTE: Make sure to list this change in the readme
+    SDL_SetWindowRelativeMouseMode(m_window, true);     // TODO: Make sure to list this change in the readme
 
     try {
         m_renderer = std::make_unique<VulkanRenderer>(m_window, VulkanRenderer::Config{
@@ -237,7 +237,7 @@ void Application::handleEvents() {
                 break;
             case SDL_EVENT_MOUSE_MOTION:
                 if (!imguiWantsMouse) {
-                    m_input.MoveMouse(event.motion.x, event.motion.y);
+                    m_input.MoveMouse(event.motion.xrel, event.motion.yrel);
                 }
                 break;
             case SDL_EVENT_MOUSE_WHEEL:
