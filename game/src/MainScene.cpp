@@ -1,0 +1,90 @@
+#include "MainScene.h"
+#include <cmath>
+#include <imgui.h>
+#include <SDL3/SDL_keyboard.h>
+#include <SDL3/SDL_mouse.h>
+#include <algorithm>
+
+
+
+void MainScene::OnInit() {
+
+    AddPlane(Vector(0.0f, 0.0f, 1.0f, 0.0f), Scene::Material::Lambert(Scene::Color(0.5f, 0.5f, 0.5f)));     // Floor
+    AddPlane(Vector(100.f, 0.0f, -1.0f, 0.0f), Scene::Material::Lambert(Scene::Color(0.5f, 0.5f, 0.5f)));     // Roof
+    AddPlane(Vector(100.f, 1.0f, 0.0f, 0.0f), Scene::Material::Lambert(Scene::Color(0.5f, 0.5f, 0.5f)));    // Left wall
+    AddPlane(Vector(100.f, -1.0f, 0.0f, 0.0f), Scene::Material::Lambert(Scene::Color(0.5f, 0.5f, 0.5f)));   // Right wall
+    AddPlane(Vector(100.f, 0.0f, 0.0f, 1.0f), Scene::Material::Lambert(Scene::Color(0.5f, 0.5f, 0.5f)));    // Front wall
+    AddPlane(Vector(100.f, 0.0f, 0.0f, -1.0f), Scene::Material::Lambert(Scene::Color(0.5f, 0.5f, 0.5f)));   // Back wall
+
+    const uint32_t meshId = LoadMesh("pheasant.obj", "pheasant.png");
+    const uint32_t pheasantId = AddMeshInstance(meshId, TriVector::Point(0.0f, 0.0f, 0.0f), "pheasant");
+    GetInstance(pheasantId)->scale = 0.25f;
+
+    AddPointLight(TriVector::Point(5.0f, 10.0f, 5.0f), Scene::Color::White(), 1.5f, 50.0f);
+
+}
+
+
+
+void MainScene::OnInput(const Input& input) {
+
+    if (input.WasPressed(Key::R))
+        mTime = 0.0f;
+
+    mForwardInput = input.IsDown(Key::W);
+    mBackwardInput = input.IsDown(Key::S);
+    mLeftInput = input.IsDown(Key::A);
+    mRightInput = input.IsDown(Key::D);
+
+    mCamera.HandleInput(input);
+
+}
+
+
+
+void MainScene::OnUpdate(float deltaTime) {
+
+    mTime += deltaTime;
+
+
+    BiVector direction{};
+    
+    // Change direction based on input
+    if (mForwardInput)
+        direction.e03() += 1;
+    if (mBackwardInput)
+        direction.e03() -= 1;
+    if (mRightInput)
+        direction.e01() += 1;
+    if (mLeftInput)
+        direction.e01() -= 1;
+    if (direction.VNorm() == 0)
+        return;
+
+
+    direction /= direction.VNorm();     // Normalise vanishing part
+    const float speed = mMovementSpeed * deltaTime;
+
+    const Motor translation = { 1.f, direction.e01() * speed * 0.5f, 0.f, direction.e03() * speed * 0.5f, 0.f, 0.f, 0.f, 0.f };
+    mPlayerTranslation = translation * mPlayerTranslation;
+
+    TriVector playerPos = ApplyMotor(mPlayerTranslation, TriVector::Point(0.f, 0.f, 0.f));
+
+    mCamera.Update(deltaTime, playerPos);
+    SetCamera(mCamera.GetPosition(), playerPos);
+
+    // Transform mesh
+    if (MeshInstance* mesh = FindInstance("pheasant"))
+        mesh->transform = mPlayerTranslation;
+
+}
+
+
+
+void MainScene::OnGui() {
+
+    ImGui::Begin("My Scene");
+    ImGui::Text("FPS: %.1f", GetFPS());
+    ImGui::End();
+
+}
