@@ -25,9 +25,9 @@ void FollowCamera::Update(float deltaTime, TriVector targetPos) {
 
     Motor rotation = Motor::Rotation(Angle::FromRadians(mYaw), mUp) * Motor::Rotation(Angle::FromRadians(mPitch), mRight);
 
-    BiVector direction = (rotation * mForward * ~rotation).Grade2();
+    mDirection = (rotation * mForward * ~rotation).Grade2();
 
-    BiVector offsetDir = -direction * mFollowDistance + mUp * mFollowHeight;
+    BiVector offsetDir = -mDirection * mFollowDistance + mUp * mFollowHeight;
 
     Motor offset = TranslationMotor(LineDirection(offsetDir));
 
@@ -41,10 +41,10 @@ TriVector FollowCamera::GetPosition() const {
     return mPosition;
 }
 
-float FollowCamera::GetYaw() const {
-    return mYaw;
+BiVector FollowCamera::GetDirection() const {
+    return mDirection;
 }
 
-BiVector FollowCamera::GetForward() const {
-    return mForward;
+float FollowCamera::GetYaw() const {
+    return mYaw;
 }

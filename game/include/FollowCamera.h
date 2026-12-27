@@ -13,9 +13,10 @@ public:
 	void Update(float deltaTime, TriVector targetPos);
 
 	TriVector GetPosition() const;
+	BiVector GetDirection() const;
 
 	float GetYaw() const;
-	BiVector GetForward() const;
+
 
 private:
 
@@ -26,6 +27,7 @@ private:
 	float mSensitivity = 0.005f;
 
 	TriVector mPosition = {};
+	BiVector mDirection = {};
 
 	BiVector mForward = { 0.f, 0.f, 0.f, 0.f, 0.f, -1.f };
 	BiVector mUp = { 0.f, 0.f, 0.f, 0.f, 1.f, 0.f };
