@@ -23,16 +23,17 @@ void FollowCamera::HandleInput(const Input& input) {
 
 void FollowCamera::Update(float deltaTime, TriVector targetPos, const std::vector<Vector>& walls) {
 
-    mRotation = Motor::Rotation(Angle::FromRadians(mYaw), mUp) * Motor::Rotation(Angle::FromRadians(mPitch), mRight);
+    mRotation = Motor::Rotation(Angle::FromRadians(mYaw), mUp) * Motor::Rotation(Angle::FromRadians(mPitch), mRight);   // Combine the 2 rotors for camera rotation
 
-    mDirection = (mRotation * mForward * ~mRotation).Grade2();
+    mDirection = (mRotation * mForward * ~mRotation).Grade2();      // Rotate the camera's current direction based on the world forward BiVector
 
-    BiVector offsetDir = -mDirection * mFollowDistance + mUp * mFollowHeight;
+    BiVector offsetDir = -mDirection * mFollowDistance + mUp * mFollowHeight;       // Calculate the direction in which the camera position should be
 
-    Motor offset = TranslationMotor(LineDirection(offsetDir));
+    Motor offset = TranslationMotor(LineDirection(offsetDir));      // Construct a motor based on that direction
 
-    mPosition = (offset * targetPos * ~offset).Grade3();
-    mCollider.centre = mPosition;
+    mPosition = (offset * targetPos * ~offset).Grade3();        // Translate the camera's position using said offset
+    mCollider.centre = mPosition;                               // Recentre the camera's collider
+
 
     // Handle collisions
     for (const auto& wall : walls) {

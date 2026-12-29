@@ -3,7 +3,7 @@
 
 
 Player::Player() {
-    
+    mPlayerCollider.radius = 0.2f;
 }
 
 void Player::HandleInput(const Input& input) {
@@ -22,19 +22,29 @@ void Player::HandleInput(const Input& input) {
 
 void Player::Update(float deltaTime, const std::vector<Vector>& walls) {
 
-    const Motor fromOrigin = TranslationMotor(mPlayerPos);
-    const Motor toOrigin = TranslationMotor(mPlayerPos);
     mPlayerRotation = Motor::Rotation(Angle::FromRadians(mYaw), mUp);
     mLocalForward = (mPlayerRotation * mForward * ~mPlayerRotation).Grade2();
     mLocalRight = (mPlayerRotation * mRight * ~mPlayerRotation).Grade2();
     //mLocalUp = (mPlayerRotation * mUp * ~mPlayerRotation).Grade2();
 
-    if (xInput == 0 && zInput == 0)
+    const bool isMoving = xInput != 0 || zInput != 0;
+
+    const float targetSpeed = isMoving ? mMovementSpeed : 0.0f;
+
+    const float t = 1.f - std::exp(-mAcceleration * deltaTime);
+
+    mCurrentSpeed += (targetSpeed - mCurrentSpeed) * t;
+
+    if (mCurrentSpeed < 0.001f && !isMoving)
+        mCurrentSpeed = 0.f;
+
+    if (mCurrentSpeed <= 0.f)
         return;
 
-    const BiVector direction = (mLocalForward * zInput + mLocalRight * xInput).Normalized();
+    if (isMoving)
+        mDirection = (mLocalForward * zInput + mLocalRight * xInput).Normalized();
 
-    const Motor movement = Motor::Translation(mMovementSpeed * deltaTime, !direction);
+    const Motor movement = Motor::Translation(mCurrentSpeed * deltaTime, !mDirection);
     mPlayerPos = (movement * mPlayerPos * ~movement).Grade3();
     mPlayerCollider.centre = mPlayerPos;
 

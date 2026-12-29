@@ -53,14 +53,15 @@ void MainScene::OnUpdate(float deltaTime) {
 
     mTime += deltaTime;
 
+    const BiVector up = { 0.f, 0.f, 0.f, 0.f, 1.f, 0.f };
+
     mPlayer.Update(deltaTime, mWalls);
 
     // Transform mesh
     if (MeshInstance* mesh = FindInstance("pheasant"))
-        mesh->transform = TranslationMotor(mPlayer.GetPosition()) * mPlayer.GetRotation();
+        mesh->transform = TranslationMotor(mPlayer.GetPosition()) * mPlayer.GetRotation() * Motor::Rotation(Angle::FromDegrees(180.f), up);
 
-
-    const BiVector up = { 0.f, 0.f, 0.f, 0.f, 1.f, 0.f };
+    
     mCamera.Update(deltaTime, mPlayer.GetPosition(), mWalls);
 
     Motor heightOffset = TranslationMotor(LineDirection(up * mCamera.GetFollowHeight()));

@@ -30,8 +30,11 @@ private:
     float mYaw = 0.f;
 
     float mMovementSpeed = 10.f;
+    float mCurrentSpeed = 0.f;
+    float mAcceleration = 5.f;
 
     TriVector mPlayerPos = { 0.f, 0.f, 0.f, 1.f };
+    BiVector mDirection = { 0.f, 0.f, 0.f, 0.f, 0.f, -1.f };
     Motor mPlayerRotation = {};
 
     BiVector mForward = { 0.f, 0.f, 0.f, 0.f, 0.f, -1.f };
