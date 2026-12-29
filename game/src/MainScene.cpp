@@ -26,9 +26,9 @@ void MainScene::OnInit() {
     };
 
     const uint32_t meshId = LoadMesh("pheasant.obj", "pheasant.png");
-    const uint32_t pheasantId = AddMeshInstance(meshId, TriVector::Point(0.0f, 0.0f, 0.0f), "pheasant");
+    const uint32_t pheasantId = AddMeshInstance(meshId, mPlayer.GetPosition(), "pheasant");
+
     GetInstance(pheasantId)->scale = 0.25f;
-    mPlayerCollider.radius = 2.f;
 
     AddPointLight(TriVector::Point(5.0f, 10.0f, 5.0f), Scene::Color::White(), 1.5f, 50.0f);
 
@@ -41,10 +41,7 @@ void MainScene::OnInput(const Input& input) {
     if (input.WasPressed(Key::R))
         mTime = 0.0f;
 
-    mForwardInput = input.IsDown(Key::W);
-    mBackwardInput = input.IsDown(Key::S);
-    mLeftInput = input.IsDown(Key::A);
-    mRightInput = input.IsDown(Key::D);
+    mPlayer.HandleInput(input);
 
     mCamera.HandleInput(input);
 
@@ -56,51 +53,27 @@ void MainScene::OnUpdate(float deltaTime) {
 
     mTime += deltaTime;
 
-
-    BiVector direction{};
-    
-    // Change direction based on input
-    if (mForwardInput)
-        direction.e03() -= 1;
-    if (mBackwardInput)
-        direction.e03() += 1;
-    if (mRightInput)
-        direction.e01() += 1;
-    if (mLeftInput)
-        direction.e01() -= 1;
-    if (direction.VNorm() != 0)
-        direction /= direction.VNorm();     // Normalise vanishing part
-
-   
-    TriVector playerPos = ApplyMotor(mPlayerTranslation, TriVector::Point(0.f, 0.f, 0.f));
-    BiVector localUp = playerPos & ApplyMotor(mPlayerTranslation, TriVector::Point(0.f, 1.f, 0.f));     // Construct a bivector line representing the player's up vector using join
-    mPlayerCollider.centre = ApplyMotor(TranslationMotor(LineDirection(localUp * 2.f)), playerPos);
-
-    const float speed = mMovementSpeed * deltaTime;
-
-    const Motor rotation = { Motor::Rotation(Angle::FromRadians(mCamera.GetYaw() + std::numbers::pi), localUp) };
-    direction = (rotation * direction * ~rotation).Grade2();
-
-
-    for (const auto& wall : mWalls) {
-        if (auto const collision = DetectCollision(mPlayerCollider, wall); collision.has_value()) {
-            const float depth = collision.value().penetration;
-
-            Motor transform = TranslationMotor(collision.value().normal * depth);
-            mPlayerTranslation = transform * mPlayerTranslation;
-        }
-    }
-
-
-    const Motor translation = { 1.f, direction.e01() * speed * 0.5f, 0.f, direction.e03() * speed * 0.5f, 0.f, 0.f, 0.f, 0.f };
-    mPlayerTranslation = translation * mPlayerTranslation;
-
-    mCamera.Update(deltaTime, playerPos, mWalls);
-    SetCamera(mCamera.GetPosition(), ApplyMotor(TranslationMotor(LineDirection(localUp * mCamera.GetFollowHeight())), playerPos));
+    mPlayer.Update(deltaTime, mWalls);
 
     // Transform mesh
     if (MeshInstance* mesh = FindInstance("pheasant"))
-        mesh->transform = rotation * mPlayerTranslation;
+        mesh->transform = TranslationMotor(mPlayer.GetPosition()) * mPlayer.GetRotation();
+
+
+    const BiVector up = { 0.f, 0.f, 0.f, 0.f, 1.f, 0.f };
+    mCamera.Update(deltaTime, mPlayer.GetPosition(), mWalls);
+
+    Motor heightOffset = TranslationMotor(LineDirection(up * mCamera.GetFollowHeight()));
+    TriVector target = (heightOffset * mPlayer.GetPosition() * ~heightOffset).Grade3();
+
+    SetCamera(mCamera.GetPosition(), target);
+
+
+    if (mShowAxes) {
+        DrawDebugLine(mPlayer.GetForward(), 10.f, Scene::Color::Red());
+        DrawDebugLine(mPlayer.GetRight(), 10.f, Scene::Color::Blue());
+        DrawDebugLine(mPlayer.GetUp(), 10.f, Scene::Color::Green());
+    }
 
 }
 
@@ -110,6 +83,12 @@ void MainScene::OnGui() {
 
     ImGui::Begin("My Scene");
     ImGui::Text("FPS: %.1f", GetFPS());
+
+    ImGui::Separator();
+    ImGui::Text("Debug Visualization");
+    ImGui::Checkbox("Show Axes", &mShowAxes);
+    //ImGui::Checkbox("Show BiVector Lines", &m_showLines);
+
     ImGui::End();
 
 }

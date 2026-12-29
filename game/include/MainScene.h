@@ -1,5 +1,6 @@
 #pragma once
 #include "GameScene.h"
+#include "Player.h"
 #include "FollowCamera.h"
 #include <functional>
 
@@ -19,18 +20,14 @@ private:
 
     std::vector<Vector> mWalls = {};
 
+    Player mPlayer;
     FollowCamera mCamera;
+
     uint32_t mSphereID = 0;
     float mTime = 0.f;
 
-    bool mForwardInput = false;
-    bool mBackwardInput = false;
-    bool mLeftInput = false;
-    bool mRightInput = false;
-
-    float mMovementSpeed = 10.f;
-    Motor mPlayerTranslation = { 1.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f, 0.f };
-    SphereCollider mPlayerCollider = {};
+    // Debug visualisation flags
+    bool mShowAxes = true;
 
 };
 

@@ -1,0 +1,49 @@
+#pragma once
+#include <vector>
+#include "Input.h"
+#include "PGA.h"
+#include "Collisions.h"
+
+
+
+class Player {
+
+public:
+
+	Player();
+
+	void HandleInput(const Input& input);
+	void Update(float deltaTime, const std::vector<Vector>& walls);
+
+    TriVector GetPosition() const;
+    Motor GetRotation() const;
+    BiVector GetForward() const;
+    BiVector GetRight() const;
+    BiVector GetUp() const;
+
+
+private:
+
+    float xInput = 0.f;
+    float zInput = 0.f;
+
+    float mYaw = 0.f;
+
+    float mMovementSpeed = 10.f;
+
+    TriVector mPlayerPos = { 0.f, 0.f, 0.f, 1.f };
+    Motor mPlayerRotation = {};
+
+    BiVector mForward = { 0.f, 0.f, 0.f, 0.f, 0.f, -1.f };
+    BiVector mRight = { 0.f, 0.f, 0.f, -1.f, 0.f, 0.f };
+    BiVector mUp = { 0.f, 0.f, 0.f, 0.f, 1.f, 0.f };
+
+    BiVector mLocalForward = mForward;
+    BiVector mLocalRight = mRight;
+    BiVector mLocalUp = mUp;
+
+    SphereCollider mPlayerCollider = {};
+
+    uint32_t mMeshId = 0;
+
+};

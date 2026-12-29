@@ -4,7 +4,7 @@
 
 
 FollowCamera::FollowCamera() {
-    mCollider.radius = 0.01f;
+    mCollider.radius = 1.f;
 }
 
 
@@ -23,9 +23,9 @@ void FollowCamera::HandleInput(const Input& input) {
 
 void FollowCamera::Update(float deltaTime, TriVector targetPos, const std::vector<Vector>& walls) {
 
-    Motor rotation = Motor::Rotation(Angle::FromRadians(mYaw), mUp) * Motor::Rotation(Angle::FromRadians(mPitch), mRight);
+    mRotation = Motor::Rotation(Angle::FromRadians(mYaw), mUp) * Motor::Rotation(Angle::FromRadians(mPitch), mRight);
 
-    mDirection = (rotation * mForward * ~rotation).Grade2();
+    mDirection = (mRotation * mForward * ~mRotation).Grade2();
 
     BiVector offsetDir = -mDirection * mFollowDistance + mUp * mFollowHeight;
 
@@ -34,20 +34,14 @@ void FollowCamera::Update(float deltaTime, TriVector targetPos, const std::vecto
     mPosition = (offset * targetPos * ~offset).Grade3();
     mCollider.centre = mPosition;
 
-
-    float const oldYaw = mYaw;
-    float oldPitch = mPitch;
-
+    // Handle collisions
     for (const auto& wall : walls) {
         if (auto const collision = DetectCollision(mCollider, wall); collision.has_value()) {
             const float depth = collision.value().penetration;
 
             Motor transform = TranslationMotor(collision.value().normal * depth);
             mPosition = (transform * mPosition * ~transform).Grade3();
-
-            mYaw = oldYaw;
-            mPitch = oldPitch;
-
+            mCollider.centre = mPosition;
         }
     }
 
@@ -69,4 +63,8 @@ float FollowCamera::GetYaw() const {
 
 float FollowCamera::GetFollowHeight() const {
     return mFollowHeight;
+}
+
+Motor FollowCamera::GetRotation() const {
+    return mRotation;
 }
