@@ -1,5 +1,6 @@
 #pragma once
 #include <vector>
+#include <algorithm>
 #include "Input.h"
 #include "PGA.h"
 #include "Collisions.h"
@@ -32,6 +33,7 @@ private:
     bool mShootInput = false;
 
     float mYaw = 0.f;
+    float mPitch = 0.f;
 
     float mMaxSpeed = 30.f;
     float mSpeed = 0.f;

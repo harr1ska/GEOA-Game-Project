@@ -20,6 +20,7 @@ void Player::HandleInput(const Input& input) {
     else mShootInput = false;
 
     mYaw -= input.MouseDeltaX() * 0.005f;
+    mPitch = std::clamp(mPitch - input.MouseDeltaY() * 0.005f, -1.5f, 1.5f);
     
 }
 
@@ -29,9 +30,13 @@ void Player::Update(float deltaTime, const std::vector<Vector>& walls, BulletMan
 
     mLocalForward = (mPlayerRotation * mForward * ~mPlayerRotation).Grade2();
     mLocalRight = (mPlayerRotation * mRight * ~mPlayerRotation).Grade2();
-    //mLocalUp = (mPlayerRotation * mUp * ~mPlayerRotation).Grade2();
 
-    if (mShootInput) Shoot(mDirection, bulletManager);
+
+    const Motor shootRotation = Motor::Rotation(Angle::FromRadians(mYaw), mUp) * Motor::Rotation(Angle::FromRadians(mPitch), mRight);
+    const BiVector shootDir = (shootRotation * mForward * ~shootRotation).Grade2();
+
+    if (mShootInput) Shoot(shootDir, bulletManager);
+
 
     const bool isMoving = xInput != 0 || zInput != 0;
 
@@ -44,15 +49,13 @@ void Player::Update(float deltaTime, const std::vector<Vector>& walls, BulletMan
     if (mSpeed < 0.001f && !isMoving)
         mSpeed = 0.f;
 
-    
 
     if (isMoving)
         mDirection = (mLocalForward * zInput + mLocalRight * xInput).Normalized();
-    else
-        mDirection = mLocalForward;
 
     if (mSpeed <= 0.f)
         return;
+
 
     const Motor movement = Motor::Translation(mSpeed * deltaTime, !mDirection);
     mPlayerPos = (movement * mPlayerPos * ~movement).Grade3();
@@ -74,8 +77,12 @@ void Player::Update(float deltaTime, const std::vector<Vector>& walls, BulletMan
 
 
 void Player::Shoot(const BiVector direction, BulletManager& bulletManager) {
+    
+    Motor offset = TranslationMotor(LineDirection(mUp * 3));
 
-    bulletManager.AddBullet(mPlayerPos, mDirection);
+    TriVector bulletPos = (offset * mPlayerPos * ~offset).Grade3();
+
+    bulletManager.AddBullet(bulletPos, direction);
 
 }
 

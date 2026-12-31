@@ -80,7 +80,7 @@ void MainScene::OnUpdate(float deltaTime) {
     // Add missing spheres
     while (mBulletManager.GetBullets().size() > mSpheres.size()) {
         const uint32_t index = mSpheres.size();
-        mSpheres.push_back(AddSphere(mBulletManager.GetBullets()[index].GetPosition(), 0.1f, Scene::Material::Glossy(Scene::Color(0.8f, 0.8f, 0.3f), 0.1f)));
+        mSpheres.push_back(AddSphere(mBulletManager.GetBullets()[index].GetPosition(), 0.2f, Scene::Material::Glossy(Scene::Color(0.8f, 0.8f, 0.3f), 0.1f)));
     }
 
     // Update sphere positions

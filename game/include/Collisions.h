@@ -20,7 +20,7 @@ struct Collision {
 
 static std::optional<Collision> DetectCollision(const SphereCollider& sphere, const Vector& wall) {
 
-    const float signedDistance = sphere.centre & wall;
+    const float signedDistance = (wall ^ sphere.centre).e0123();
 
     if (signedDistance >= sphere.radius)
         return std::nullopt;

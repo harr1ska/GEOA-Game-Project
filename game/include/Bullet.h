@@ -24,9 +24,12 @@ private:
 	int mMaxBounces = 4;
 	bool mToBeDestroyed = false;
 
-	BiVector mDirection{};
-	TriVector mPosition{};
+	BiVector mDirection = {};
+	TriVector mPosition = {};
 
 	SphereCollider mCollider = {};
+
+	BiVector mVelocity = {};
+	BiVector mGravity = { 0.f, 0.f, 0.f, 0.f, -9.81f, 0.f };
 
 };
