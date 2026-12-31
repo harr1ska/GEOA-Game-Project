@@ -140,6 +140,8 @@ set(GAME_SCENE_SOURCES
     game/src/MainScene.cpp
     game/src/FollowCamera.cpp
     game/src/Player.cpp
+    game/src/Bullet.cpp
+    game/src/BulletManager.cpp
 )
 add_executable(${PROJECT_NAME} game/src/main.cpp ${GAME_SCENE_SOURCES})
 target_include_directories(${PROJECT_NAME} PRIVATE game/include)

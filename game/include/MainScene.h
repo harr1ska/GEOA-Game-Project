@@ -2,6 +2,7 @@
 #include "GameScene.h"
 #include "Player.h"
 #include "FollowCamera.h"
+#include "BulletManager.h"
 #include <functional>
 
 
@@ -16,12 +17,16 @@ protected:
     void OnUpdate(float deltaTime) override;
     void OnGui() override;
 
+
 private:
 
     std::vector<Vector> mWalls = {};
 
     Player mPlayer;
     FollowCamera mCamera;
+
+    BulletManager mBulletManager = {};
+    std::vector<uint32_t> mSpheres = {};
 
     uint32_t mSphereID = 0;
     float mTime = 0.f;

@@ -3,6 +3,7 @@
 #include "Input.h"
 #include "PGA.h"
 #include "Collisions.h"
+#include "BulletManager.h"
 
 
 
@@ -13,7 +14,9 @@ public:
 	Player();
 
 	void HandleInput(const Input& input);
-	void Update(float deltaTime, const std::vector<Vector>& walls);
+	void Update(float deltaTime, const std::vector<Vector>& walls, BulletManager& bulletManager);
+
+    void Shoot(const BiVector direction, BulletManager& bulletManager);
 
     TriVector GetPosition() const;
     Motor GetRotation() const;
@@ -26,14 +29,15 @@ private:
 
     float xInput = 0.f;
     float zInput = 0.f;
+    bool mShootInput = false;
 
     float mYaw = 0.f;
 
-    float mMovementSpeed = 10.f;
-    float mCurrentSpeed = 0.f;
+    float mMaxSpeed = 30.f;
+    float mSpeed = 0.f;
     float mAcceleration = 5.f;
 
-    TriVector mPlayerPos = { 0.f, 0.f, 0.f, 1.f };
+    TriVector mPlayerPos = { 20.f, 0.f, 0.f, 1.f };
     BiVector mDirection = { 0.f, 0.f, 0.f, 0.f, 0.f, -1.f };
     Motor mPlayerRotation = {};
 

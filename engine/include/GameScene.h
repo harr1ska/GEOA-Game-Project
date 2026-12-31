@@ -101,6 +101,7 @@ protected:
 
     // Analytic primitives
     uint32_t AddSphere(const TriVector& center, float radius, const Scene::Material& material);
+    bool RemoveSphere(uint32_t id);
     uint32_t AddPlane(const Vector& plane, const Scene::Material& material);
     uint32_t AddGroundPlane(float height, const Scene::Material& material);
     [[nodiscard]] Scene::Sphere* GetSphere(uint32_t id) noexcept;

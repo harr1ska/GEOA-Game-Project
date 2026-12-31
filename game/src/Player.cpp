@@ -16,43 +16,54 @@ void Player::HandleInput(const Input& input) {
     if (input.IsDown(Key::A)) xInput += 1.f;
     if (input.IsDown(Key::D)) xInput -= 1.f;
 
-    mYaw -= input.MouseDeltaX() * 0.005f;
+    if (input.WasPressed(MouseButton::Left)) mShootInput = true;
+    else mShootInput = false;
 
+    mYaw -= input.MouseDeltaX() * 0.005f;
+    
 }
 
-void Player::Update(float deltaTime, const std::vector<Vector>& walls) {
+void Player::Update(float deltaTime, const std::vector<Vector>& walls, BulletManager& bulletManager) {
 
     mPlayerRotation = Motor::Rotation(Angle::FromRadians(mYaw), mUp);
+
     mLocalForward = (mPlayerRotation * mForward * ~mPlayerRotation).Grade2();
     mLocalRight = (mPlayerRotation * mRight * ~mPlayerRotation).Grade2();
     //mLocalUp = (mPlayerRotation * mUp * ~mPlayerRotation).Grade2();
 
+    if (mShootInput) Shoot(mDirection, bulletManager);
+
     const bool isMoving = xInput != 0 || zInput != 0;
 
-    const float targetSpeed = isMoving ? mMovementSpeed : 0.0f;
+    const float targetSpeed = isMoving ? mMaxSpeed : 0.0f;
 
     const float t = 1.f - std::exp(-mAcceleration * deltaTime);
 
-    mCurrentSpeed += (targetSpeed - mCurrentSpeed) * t;
+    mSpeed += (targetSpeed - mSpeed) * t;
 
-    if (mCurrentSpeed < 0.001f && !isMoving)
-        mCurrentSpeed = 0.f;
+    if (mSpeed < 0.001f && !isMoving)
+        mSpeed = 0.f;
 
-    if (mCurrentSpeed <= 0.f)
-        return;
+    
 
     if (isMoving)
         mDirection = (mLocalForward * zInput + mLocalRight * xInput).Normalized();
+    else
+        mDirection = mLocalForward;
 
-    const Motor movement = Motor::Translation(mCurrentSpeed * deltaTime, !mDirection);
+    if (mSpeed <= 0.f)
+        return;
+
+    const Motor movement = Motor::Translation(mSpeed * deltaTime, !mDirection);
     mPlayerPos = (movement * mPlayerPos * ~movement).Grade3();
     mPlayerCollider.centre = mPlayerPos;
+    
 
     // Handle collisions
     for (const auto& wall : walls) {
         if (const auto collision = DetectCollision(mPlayerCollider, wall); collision.has_value()) {
             const float depth = collision.value().penetration;
-
+            
             Motor transform = TranslationMotor(collision.value().normal * depth);
             mPlayerPos = (transform * mPlayerPos * ~transform).Grade3();
             mPlayerCollider.centre = mPlayerPos;
@@ -60,6 +71,15 @@ void Player::Update(float deltaTime, const std::vector<Vector>& walls) {
     }
 
 }
+
+
+void Player::Shoot(const BiVector direction, BulletManager& bulletManager) {
+
+    bulletManager.AddBullet(mPlayerPos, mDirection);
+
+}
+
+
 
 TriVector Player::GetPosition() const {
     return mPlayerPos;

@@ -218,6 +218,14 @@ uint32_t GameScene::AddSphere(const TriVector& center, float radius, const Scene
     return static_cast<uint32_t>(m_sceneData.spheres.size() - 1);
 }
 
+bool GameScene::RemoveSphere(uint32_t id) {
+    if (id >= m_sceneData.spheres.size())
+        return false;
+
+    m_sceneData.spheres.erase(m_sceneData.spheres.begin() + id);
+    return true;
+}
+
 uint32_t GameScene::AddPlane(const Vector& plane, const Scene::Material& material) {
     m_sceneData.planes.push_back({plane, material});
     return static_cast<uint32_t>(m_sceneData.planes.size() - 1);

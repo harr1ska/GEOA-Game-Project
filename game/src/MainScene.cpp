@@ -55,7 +55,7 @@ void MainScene::OnUpdate(float deltaTime) {
 
     const BiVector up = { 0.f, 0.f, 0.f, 0.f, 1.f, 0.f };
 
-    mPlayer.Update(deltaTime, mWalls);
+    mPlayer.Update(deltaTime, mWalls, mBulletManager);
 
     // Transform mesh
     if (MeshInstance* mesh = FindInstance("pheasant"))
@@ -69,11 +69,29 @@ void MainScene::OnUpdate(float deltaTime) {
 
     SetCamera(mCamera.GetPosition(), target);
 
+    // Check which sphere indices have been marked for deletion
+    const auto removedIndices = mBulletManager.Update(deltaTime, mWalls);
+
+    for (const uint32_t i : removedIndices) {
+        mSpheres.erase(mSpheres.begin() + i);
+        RemoveSphere(i);
+    }
+
+    // Add missing spheres
+    while (mBulletManager.GetBullets().size() > mSpheres.size()) {
+        const uint32_t index = mSpheres.size();
+        mSpheres.push_back(AddSphere(mBulletManager.GetBullets()[index].GetPosition(), 0.1f, Scene::Material::Glossy(Scene::Color(0.8f, 0.8f, 0.3f), 0.1f)));
+    }
+
+    // Update sphere positions
+    for (uint32_t i = 0; i < mBulletManager.GetBullets().size(); ++i) {
+        auto* sphere = GetSphere(i);
+        sphere->center = mBulletManager.GetBullets()[i].GetPosition();
+    }
+
 
     if (mShowAxes) {
-        DrawDebugLine(mPlayer.GetForward(), 10.f, Scene::Color::Red());
-        DrawDebugLine(mPlayer.GetRight(), 10.f, Scene::Color::Blue());
-        DrawDebugLine(mPlayer.GetUp(), 10.f, Scene::Color::Green());
+        DrawDebugAxes(mPlayer.GetRotation(), 10.f);
     }
 
 }
