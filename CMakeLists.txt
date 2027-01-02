@@ -142,6 +142,8 @@ set(GAME_SCENE_SOURCES
     game/src/Player.cpp
     game/src/Bullet.cpp
     game/src/BulletManager.cpp
+    game/src/Enemy.cpp
+    game/src/EnemyManager.cpp
 )
 add_executable(${PROJECT_NAME} game/src/main.cpp ${GAME_SCENE_SOURCES})
 target_include_directories(${PROJECT_NAME} PRIVATE game/include)

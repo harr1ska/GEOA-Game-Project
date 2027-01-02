@@ -25,6 +25,8 @@ public:
     BiVector GetRight() const;
     BiVector GetUp() const;
 
+    SphereCollider& GetCollider();
+
 
 private:
 
@@ -39,7 +41,7 @@ private:
     float mSpeed = 0.f;
     float mAcceleration = 5.f;
 
-    TriVector mPlayerPos = { 20.f, 0.f, 0.f, 1.f };
+    TriVector mPlayerPos = { 0.f, 0.f, 0.f, 1.f };
     BiVector mDirection = { 0.f, 0.f, 0.f, 0.f, 0.f, -1.f };
     Motor mPlayerRotation = {};
 

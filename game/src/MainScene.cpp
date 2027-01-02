@@ -25,6 +25,11 @@ void MainScene::OnInit() {
         Vector(100.f, 0.0f, 0.0f, -1.0f)
     };
 
+    mEnemyManager.AddEnemy(TriVector(20.f, 0.f, 0.f, 1.f));
+    mEnemyManager.AddEnemy(TriVector(0.f, 0.f, 40.f, 1.f));
+    mEnemyManager.AddEnemy(TriVector(-60.f, 0.f, 0.f, 1.f));
+    mEnemyManager.AddEnemy(TriVector(0.f, 0.f, -80.f, 1.f));
+
     const uint32_t meshId = LoadMesh("pheasant.obj", "pheasant.png");
     const uint32_t pheasantId = AddMeshInstance(meshId, mPlayer.GetPosition(), "pheasant");
 
@@ -69,31 +74,88 @@ void MainScene::OnUpdate(float deltaTime) {
 
     SetCamera(mCamera.GetPosition(), target);
 
-    // Check which sphere indices have been marked for deletion
+
+    mEnemyManager.Update(deltaTime, mPlayer, mWalls);
+
+    const auto& enemies = mEnemyManager.GetEnemies();
+
+    // Add missing enemy spheres.
+    while (mEnemySpheres.size() < enemies.size()) {
+        const uint32_t index = mEnemySpheres.size();
+        mEnemySpheres.push_back(AddSphere(enemies[index].GetPosition(), enemies[index].GetCollider().radius, Scene::Material::Glossy( Scene::Color(0.8f, 0.2f, 0.2f), 0.1f)));
+    }
+
+    // Update enemy sphere positions.
+    for (uint32_t i = 0; i < enemies.size(); ++i) {
+        auto* sphere = GetSphere(mEnemySpheres[i]);
+
+        if (sphere == nullptr) {
+            std::cout << "Invalid sphere handle at enemy index: " << i << '\n';
+            continue;
+        }
+
+        sphere->center = enemies[i].GetPosition();
+    }
+
+
+    // Check which bullet sphere indices have been marked for deletion
     const auto removedIndices = mBulletManager.Update(deltaTime, mWalls);
 
-    for (const uint32_t i : removedIndices) {
-        mSpheres.erase(mSpheres.begin() + i);
-        RemoveSphere(i);
+    std::vector<uint32_t> sortedIndices = removedIndices;
+
+    std::sort(sortedIndices.begin(), sortedIndices.end(), std::greater<>());
+
+    for (const uint32_t bulletIndex : sortedIndices) {
+
+        if (bulletIndex >= mBulletSpheres.size())
+            continue;
+
+        const uint32_t sphereIndex = mBulletSpheres[bulletIndex];
+
+        if (RemoveSphere(sphereIndex)) {
+
+            // Every sphere after this one has shifted down by one.
+            for (auto& id : mBulletSpheres) {
+                if (id > sphereIndex)
+                    --id;
+            }
+
+            for (auto& id : mEnemySpheres) {
+                if (id > sphereIndex)
+                    --id;
+            }
+        }
+
+        // Remove the bullet's visual handle.
+        mBulletSpheres.erase(mBulletSpheres.begin() + bulletIndex);
     }
 
     // Add missing spheres
-    while (mBulletManager.GetBullets().size() > mSpheres.size()) {
-        const uint32_t index = mSpheres.size();
-        mSpheres.push_back(AddSphere(mBulletManager.GetBullets()[index].GetPosition(), 0.2f, Scene::Material::Glossy(Scene::Color(0.8f, 0.8f, 0.3f), 0.1f)));
+    while (mBulletManager.GetBullets().size() > mBulletSpheres.size()) {
+        const uint32_t index = mBulletSpheres.size();
+        mBulletSpheres.push_back(AddSphere(mBulletManager.GetBullets()[index].GetPosition(), 0.2f, Scene::Material::Glossy(Scene::Color(0.8f, 0.8f, 0.3f), 0.1f)));
     }
 
     // Update sphere positions
     for (uint32_t i = 0; i < mBulletManager.GetBullets().size(); ++i) {
-        auto* sphere = GetSphere(i);
+        auto* sphere = GetSphere(mBulletSpheres[i]);
+
+        if (sphere == nullptr) {
+            std::cout << "Invalid sphere handle at bullet index: " << i << '\n';
+            continue;
+        }
+
         sphere->center = mBulletManager.GetBullets()[i].GetPosition();
     }
 
 
     if (mShowAxes) {
         DrawDebugAxes(mPlayer.GetRotation(), 10.f);
+        for (const auto& enemy : mEnemyManager.GetEnemies())
+            DrawDebugPoint(enemy.GetPosition(), 0.5f);
+        DrawDebugPoint(mPlayer.GetPosition(), 0.5f);
     }
-
+    
 }
 
 

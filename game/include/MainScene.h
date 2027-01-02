@@ -3,7 +3,11 @@
 #include "Player.h"
 #include "FollowCamera.h"
 #include "BulletManager.h"
+#include "EnemyManager.h"
+#include "Enemy.h"
 #include <functional>
+#include <iostream>
+
 
 
 class MainScene final : public GameScene {
@@ -26,7 +30,11 @@ private:
     FollowCamera mCamera;
 
     BulletManager mBulletManager = {};
-    std::vector<uint32_t> mSpheres = {};
+
+    EnemyManager mEnemyManager = {};
+
+    std::vector<uint32_t> mBulletSpheres = {};
+    std::vector<uint32_t> mEnemySpheres = {};
 
     uint32_t mSphereID = 0;
     float mTime = 0.f;

@@ -3,7 +3,8 @@
 
 
 Player::Player() {
-    mPlayerCollider.radius = 0.2f;
+    mPlayerCollider.radius = 1.f;
+    mPlayerCollider.centre = mPlayerPos;
 }
 
 void Player::HandleInput(const Input& input) {
@@ -32,7 +33,7 @@ void Player::Update(float deltaTime, const std::vector<Vector>& walls, BulletMan
     mLocalRight = (mPlayerRotation * mRight * ~mPlayerRotation).Grade2();
 
 
-    const Motor shootRotation = Motor::Rotation(Angle::FromRadians(mYaw), mUp) * Motor::Rotation(Angle::FromRadians(mPitch), mRight);
+    const Motor shootRotation = Motor::Rotation(Angle::FromRadians(mYaw), mUp) * Motor::Rotation(Angle::FromRadians(-mPitch), mRight);
     const BiVector shootDir = (shootRotation * mForward * ~shootRotation).Grade2();
 
     if (mShootInput) Shoot(shootDir, bulletManager);
@@ -108,3 +109,6 @@ BiVector Player::GetUp() const {
     return mLocalUp;
 }
 
+SphereCollider& Player::GetCollider() {
+    return mPlayerCollider;
+}

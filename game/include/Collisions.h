@@ -38,15 +38,19 @@ static std::optional<Collision> DetectCollision(const SphereCollider& sphere, co
 
 static std::optional<Collision> DetectCollision(const SphereCollider& a, const SphereCollider& b) {
 
-    const float distance = (a.centre & b.centre).Norm();
+    const float distance = (a.centre & b.centre).Norm();            // Take the normal of the bivector between the two spheres
 
-    if (distance >= a.radius + b.radius)
+    if (distance >= a.radius + b.radius)                            // If less than the combined radii, return early
         return std::nullopt;
 
     Collision collision = {};
 
-    collision.penetration = (a.radius + b.radius) - distance;
-    collision.normal = a.centre - b.centre / distance;              // Edge case: if the distance between the spheres is zero, there will be a divide-by-zero error
+    collision.penetration = (a.radius + b.radius) - distance;       // Calculate how much
+    
+    if (distance > 0)                                               // Edge case: if the distance between the spheres is zero, there will be a divide-by-zero error
+        collision.normal = (a.centre - b.centre) / distance;
+    else
+        collision.normal = TriVector(0.f, 0.f, -1.f, 0.f);
 
     return collision;
 

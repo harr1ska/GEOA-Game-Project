@@ -29,7 +29,7 @@ void FollowCamera::Update(float deltaTime, TriVector targetPos, const std::vecto
 
     BiVector offsetDir = -mDirection * mFollowDistance + mUp * mFollowHeight;       // Calculate the direction in which the camera position should be
 
-    Motor offset = TranslationMotor(LineDirection(offsetDir));      // Construct a motor based on that direction
+    Motor offset = TranslationMotor(LineDirection(offsetDir));  // Construct a motor based on that direction
 
     mPosition = (offset * targetPos * ~offset).Grade3();        // Translate the camera's position using said offset
     mCollider.centre = mPosition;                               // Recentre the camera's collider

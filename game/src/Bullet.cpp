@@ -34,9 +34,13 @@ void Bullet::Update(float deltaTime, const std::vector<Vector>& walls) {
             TriVector oldNormal = collision.value().normal;
             BiVector normal = { 0.f, 0.f, 0.f, oldNormal.e032(), oldNormal.e013(), oldNormal.e021() };
 
-            mVelocity = (mVelocity + 2 * (mVelocity | normal) * normal) / 1.05f;        // Divide to lose speed per bounce
+            if ((mVelocity | oldNormal).e0() < 0.f) {                   // When dot product is negative, bullet is travelling towards wall, when positive, away.
+                mVelocity = (normal * mVelocity * normal).Grade2();     // This discards any possible collisions that might be travelling away from the walls.
+                mVelocity /= 1.05f;                                     // Divide to lose speed per bounce
 
-            mBounceCount++;
+                mBounceCount++;
+            }
+
         }
     }
 
